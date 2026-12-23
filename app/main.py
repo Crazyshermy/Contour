@@ -31,6 +31,7 @@ class App:
         self.feed = rocket.Feed(self.match)
         self.demo = None
         self.t = 0.0
+        self.taken = set()          # devices already switched to live mode
         self.launched = self.rescanned = False
         self.watch, self.wlock = set(), threading.Lock()
         self.game, self.game_on, self.restart_game = None, False, False
@@ -102,9 +103,10 @@ class App:
     def load(self):
         devs = self.rgb.devices()
         for d in devs:
-            d["pts"], d["sent"], d["next"] = layout.place(d), None, 0
-            if d["leds"]:
-                self.rgb.take_control(d["id"])
+            d["pts"], d["sent"], d["next"], d["at"] = layout.place(d), None, 0, 0
+            if d["leds"] and d["name"] not in self.taken:
+                self.rgb.take_control(d)
+                self.taken.add(d["name"])
         self.devs = devs
         names = [d["name"] for d in devs]
         if devs and not self.rescanned and set(self.s["seen"]) - set(names):
@@ -120,6 +122,7 @@ class App:
         while not self.stop:
             try:
                 self.rgb.connect()
+                self.taken = set()
                 self.load()
                 self.status = "ready"
                 self.push("state", self.state())
@@ -166,11 +169,12 @@ class App:
                         px = [effects.color(self.s["effect"], x, y, self.t, a, b) for x, y in d["pts"]]
                     px = [tuple(max(0, min(255, int(v * gain + .5))) for v in c) for c in px]
                 view[d["id"]] = px
-                if now >= d["next"] and px != d["sent"] and px:
+                # repeat a still picture now and then: OpenRGB can drop the last frame of a change
+                if px and now >= d["next"] and (px != d["sent"] or now - d["at"] > 1.5):
                     self.rgb.set_leds(d["id"], px)
-                    d["sent"] = px
+                    d["sent"], d["at"] = px, now
                     # keyboards and mice are quick; everything else gets a gentler pace
-                    d["next"] = now + (.03 if d["kind"] in ("keyboard", "mouse") else .12)
+                    d["next"] = now + {"keyboard": .03, "mouse": .05}.get(d["kind"], .12)
             if self.watch and now - shown > .06:
                 shown = now
                 self.push("frame", {"p": {k: "".join("%02x%02x%02x" % c for c in v) for k, v in view.items()},
@@ -222,7 +226,9 @@ class App:
             self.demo = threading.Thread(target=rocket.demo, args=(self.match,), daemon=True)
             self.demo.start()
         elif what == "rescan":
+            self.taken = set()
             self.rgb.rescan()
+            self.rgb.changed = True
         elif what == "enable-game":
             self.look_for_game()
             if not self.game:

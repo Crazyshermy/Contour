@@ -2,7 +2,7 @@
 import socket, struct, threading
 
 COUNT, DATA, VERSION, NAME, LIST_UPDATED, RESCAN = 0, 1, 40, 50, 100, 140
-UPDATE_LEDS, CUSTOM_MODE = 1050, 1100
+UPDATE_LEDS, CUSTOM_MODE, UPDATE_MODE = 1050, 1100, 1101
 KINDS = ["motherboard", "ram", "gpu", "cooler", "strip", "keyboard", "mouse", "mousemat",
          "headset", "headset stand", "gamepad", "light", "speaker", "virtual", "storage",
          "case", "microphone", "accessory", "keypad"]
@@ -35,16 +35,21 @@ def parse_controller(raw, ver):
     r.n("i")
     d["modes"] = []
     for _ in range(modes):
-        d["modes"].append(r.s())
+        start = r.p
+        m = {"name": r.s()}
         r.n("iIII")
-        if ver >= 3:
-            r.n("II")
+        top = r.n("II")[1] if ver >= 3 else 0
         r.n("III")
+        bright = r.p - start
         if ver >= 3:
             r.n("I")
-        r.n("II")
+        m["color_mode"] = r.n("II")[1]
         n = r.n("H")
         r.p += 4 * n
+        m["raw"] = bytearray(raw[start:r.p])
+        if ver >= 3 and top:           # full brightness; Contour does its own dimming
+            struct.pack_into("<I", m["raw"], bright, top)
+        d["modes"].append(m)
     zones = []
     for _ in range(r.n("H")):
         z = {"name": r.s()}
@@ -153,8 +158,18 @@ class OpenRGB:
         return out
 
     def take_control(self, dev):
-        # OpenRGB picks the device's live "Direct" mode; nothing is saved to the hardware.
-        self._send(dev, CUSTOM_MODE)
+        """Switch a device to its live mode, the way OpenRGB's own window does.
+
+        CUSTOM_MODE alone only marks the mode as chosen on versions before 1.0; mice and
+        graphics cards ignore colours until the full mode is sent.
+        """
+        for want in ("Direct", "Custom", "Static"):
+            for i, m in enumerate(dev["modes"]):
+                if m["name"] == want and m["color_mode"] in (1, 2):
+                    body = struct.pack("<i", i) + bytes(m["raw"])
+                    self._send(dev["id"], UPDATE_MODE, struct.pack("<I", len(body) + 4) + body)
+                    return
+        self._send(dev["id"], CUSTOM_MODE)
 
     def set_leds(self, dev, colors):
         body = struct.pack("<H", len(colors)) + b"".join(bytes(c) + b"\0" for c in colors)

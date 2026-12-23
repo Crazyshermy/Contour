@@ -1,8 +1,8 @@
 {
- "version": "1.0.0",
- "file": "releases/contour-1.0.0.zip",
- "sha256": "7e3fcb7cc7912ed09335ea158d863eba937a5e980a6ec5a6de248a865da9dce5",
+ "version": "1.0.1",
+ "file": "releases/contour-1.0.1.zip",
+ "sha256": "c45d1e43230a0240f2570448a8529760df3429a134e6dab066b9ed871db76857",
  "notes": [
-  "First version."
+  "Fixes the mouse and graphics card lights not changing."
  ]
 }
