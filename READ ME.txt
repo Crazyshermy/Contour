@@ -1,0 +1,25 @@
+CONTOUR
+
+Install
+1. Close Corsair iCUE and ROCCAT Swarm if they are running, so they don't fight over the lights.
+2. Double-click "Install Contour.bat".
+3. Contour starts OpenRGB by itself if it isn't running.
+   If OpenRGB is already open: SDK Server tab > Start Server.
+
+Updates
+Install once. When a new version is out, Contour shows it with an Install button. It downloads from
+github.com/Crazyshermy/Contour and only installs when you press the button. If a new version
+won't start, Contour goes back to the one before it.
+
+Rocket League
+1. In Contour, press "Turn on match data". It changes PacketSendRate in the game's own
+   stats settings file and keeps a copy ending in .contour-backup.
+2. Restart Rocket League and type your in-game name into Contour.
+
+Remove
+Quit from the tray icon, then delete %LOCALAPPDATA%\Contour, %APPDATA%\Contour and the
+Contour shortcuts (Desktop, and Startup if you chose it).
+
+Runs only on this PC. Contour goes online only to check GitHub for updates. The installer
+downloads the tray icon parts (pystray and Pillow) from the Python package site.
+Font: Saira, SIL Open Font License (see app/web/saira-LICENSE.txt).

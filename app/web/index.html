@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contour</title><link rel="icon" href="icon.png">
+<style>
+@font-face{font-family:Saira;src:url(saira.woff2) format("woff2");font-weight:100 900;font-stretch:50% 125%}
+:root{--deck:#1c1f23;--well:#111316;--edge:#353a40;--text:#f3f0e9;--soft:#adb1b5;--a:#ff5a1f;--b:#0094ff;--on:#111}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:500 15px/1.4 Saira,sans-serif;color:var(--text);background:#0f1113;display:grid;grid-template-rows:minmax(300px,1fr) auto;overflow-x:hidden}
+button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;text-align:left}
+:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:6px}
+.room{position:relative;min-height:0}
+#desk{position:absolute;inset:0;width:100%;height:100%;display:block}
+.top{position:absolute;left:40px;right:40px;top:16px;display:flex;align-items:center;gap:22px;z-index:1;pointer-events:none}
+.top>*{pointer-events:auto}
+h1{font-size:31px;font-weight:800;font-stretch:125%;letter-spacing:-.035em;line-height:1}
+.status{font-size:14px;color:var(--soft);max-width:40ch}
+.score{display:none;align-items:center;gap:14px;font-size:40px;font-weight:800;font-stretch:110%;line-height:1;font-variant-numeric:tabular-nums;margin-left:auto;margin-right:auto;transform:translateX(-120px)}
+.live .score{display:flex}.score b{font-weight:inherit;min-width:52px;padding:3px 10px 5px;text-align:center;border-radius:7px}.score b:first-child{background:#0b62e6}.score b:last-child{background:#d95400}
+.score.hit{animation:hit .5s cubic-bezier(.2,1.6,.4,1)}@keyframes hit{0%{scale:1.35}100%{scale:1}}
+.deck{background:var(--deck);display:grid;grid-template-columns:208px minmax(0,1fr);box-shadow:0 -1px 0 var(--edge),0 -22px 40px rgba(0,0,0,.45);position:relative;z-index:2;min-height:292px}
+nav{padding:22px 0 20px 26px;display:flex;flex-direction:column;gap:2px;border-right:1px solid var(--edge)}
+nav button{font-size:21px;font-weight:700;font-stretch:108%;letter-spacing:-.01em;color:#8f959b;min-height:46px;padding-left:14px;position:relative;transition:color .15s}
+nav button:hover{color:var(--text)}nav [aria-selected=true]{color:var(--text)}
+nav [aria-selected=true]:before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:4px;border-radius:2px;background:var(--a);box-shadow:0 0 14px var(--a)}
+nav .power{margin-top:auto;display:flex;align-items:center;gap:12px;font-size:15px;color:var(--text);font-stretch:100%}
+.sw{width:48px;height:27px;border-radius:9px;background:var(--well);box-shadow:inset 0 0 0 1.5px #6c737a;position:relative;flex:none;transition:background .2s}
+.sw:after{content:"";position:absolute;left:4px;top:4px;width:19px;height:19px;border-radius:6px;background:#8f959b;transition:transform .24s cubic-bezier(.3,1.5,.5,1),background .2s}
+[aria-checked=true] .sw{background:var(--a);box-shadow:none}[aria-checked=true] .sw:after{transform:translateX(21px);background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.pane{padding:22px 40px 22px 30px;min-width:0}
+.fx{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.fx button{font-size:16px;font-weight:650;color:var(--soft);transition:color .15s,transform .2s cubic-bezier(.2,1.4,.4,1)}
+.fx canvas{display:block;width:100%;aspect-ratio:14/8;border-radius:9px;background:var(--well);margin-bottom:7px;box-shadow:0 0 0 1px var(--edge);transition:box-shadow .15s}
+.fx button:hover{color:var(--text);transform:translateY(-3px)}.fx [aria-pressed=true]{color:var(--text)}
+.fx [aria-pressed=true] canvas{box-shadow:0 0 0 2.5px var(--text),0 8px 26px -6px var(--a)}
+.tune{display:grid;grid-template-columns:auto auto minmax(220px,1fr);gap:0 34px;align-items:center;margin-top:18px}
+.pots{display:flex;gap:12px}.pots label{display:grid;gap:3px;font-size:13px;color:var(--soft);cursor:pointer}
+input[type=color]{appearance:none;width:62px;height:44px;padding:0;border:0;background:none;cursor:pointer}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-webkit-color-swatch{border:0;border-radius:9px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
+.pal{display:grid;grid-template-columns:repeat(4,92px);gap:8px}
+.pal button{height:32px;border-radius:8px;display:flex;align-items:center;gap:8px;padding:0 9px;font-size:14px;font-weight:600;background:var(--well);transition:background .15s}
+.pal button:hover{background:#2b3036}.pal i{width:20px;height:16px;border-radius:4px;flex:none;background:linear-gradient(105deg,var(--x) 50%,var(--y) 50%)}
+.slide{display:grid;grid-template-columns:76px 1fr 32px;gap:12px;align-items:center;font-size:14px;color:var(--soft);min-height:36px;font-variant-numeric:tabular-nums}
+.slide output{color:var(--text);text-align:right}
+input[type=range]{appearance:none;width:100%;height:28px;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:4px;background:linear-gradient(90deg,var(--a) var(--v),var(--well) var(--v))}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:12px;height:26px;border-radius:4px;background:var(--text);margin-top:-8px;box-shadow:0 0 0 3px var(--deck)}
+.two{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px 56px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:58px;font-size:18px;font-weight:680;line-height:1.25}
+.row em{display:block;font-style:normal;font-size:14px;font-weight:500;color:var(--soft)}
+.hint{font-size:14px;color:var(--soft);max-width:52ch;margin:4px 0 14px}
+.do{min-height:46px;padding:0 20px;border-radius:9px;background:var(--a);color:var(--on);font-weight:750;margin:0 10px 10px 0;transition:transform .1s,filter .15s}
+.do:hover{filter:brightness(1.1)}.do:active{transform:translateY(2px)}.do.alt{background:#363c43;color:var(--text)}.do:disabled{opacity:.5;cursor:default}
+.name{display:grid;gap:6px;font-size:14px;color:var(--soft);margin-top:8px}
+.name input{height:48px;border:0;border-radius:9px;background:var(--well);box-shadow:inset 0 0 0 1.5px #6c737a;padding:0 14px;font-size:17px;color:var(--text)}::placeholder{color:#959ba1}
+.legend{display:grid;gap:9px;font-size:14px;margin-top:14px;color:var(--text)}.legend div{display:flex;gap:12px;align-items:center}
+.legend span{display:flex;gap:3px;flex:none;width:122px}.legend i{width:17px;height:15px;border-radius:4px;background:#e9e5db}.legend i.o{background:#363c43}.legend i.l{background:#2478ff}.legend i.r{background:#ff6a12}
+.devs{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:4px 44px}
+.news{grid-column:1/-1;display:flex;align-items:center;gap:20px;background:#2b3036;padding:12px 40px 12px 40px;border-bottom:1px solid var(--edge)}.news p{flex:1;font-size:15px;color:#d5d7d9}.news strong{color:var(--text);font-weight:720;font-size:17px;margin-right:10px}.news .do{margin:0}
+.ver{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;margin-top:14px;font-size:14px;color:var(--soft)}.ver .do{margin:0}
+#err{color:#ff9d87;font-weight:650;grid-column:2;padding:0 40px 16px 30px}#err:empty{display:none}
+[hidden]{display:none!important}
+@media(max-width:900px){body{height:auto;grid-template-rows:56vw auto;min-height:100%}.deck{grid-template-columns:minmax(0,1fr)}#err{grid-column:1;padding:0 18px 16px}nav{flex-direction:row;flex-wrap:wrap;border:0;padding:12px 18px 0;gap:4px}nav button{font-size:17px}nav .power{margin:0 0 0 auto}nav [aria-selected=true]:before{top:auto;bottom:4px;left:14px;right:0;width:auto;height:3px}.pane{padding:16px 18px 24px}.news{padding:12px 18px;flex-wrap:wrap}.fx{grid-template-columns:repeat(3,1fr)}.tune,.two{grid-template-columns:1fr;gap:18px}.pal{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}.top{left:18px;right:18px;top:10px}h1{font-size:22px}.score{font-size:24px;transform:none}.status{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<main class="room" id="room"><canvas id="desk" role="img" aria-label="Live view of your keyboard, mouse and graphics card lights"></canvas>
+ <div class="top"><h1>Contour</h1><p class="status" id="status" role="status">Starting…</p><div class="score" id="score"><b id="s0">0</b><span id="clock">5:00</span><b id="s1">0</b></div></div></main>
+<section class="deck" aria-label="Controls">
+ <div class="news" id="news" hidden><p><strong id="nv"></strong><span id="nn"></span></p><button class="do" id="up">Install update</button></div>
+ <nav role="tablist"><button role="tab" data-t="fxp">Effects</button><button role="tab" data-t="rl">Rocket League</button><button role="tab" data-t="dv">Devices</button>
+  <button class="power" id="power" role="switch" aria-checked="true"><span class="sw"></span>Lights</button></nav>
+ <div class="pane" id="fxp" role="tabpanel"><div class="fx" id="fx"></div>
+  <div class="tune"><div class="pots"><label><input type="color" id="a">Main</label><label><input type="color" id="b">Second</label></div>
+  <div class="pal" id="pal"></div>
+  <div><label class="slide">Speed<input type="range" id="speed" min="0" max="100"><output></output></label><label class="slide">Brightness<input type="range" id="brightness" min="0" max="100"><output></output></label></div></div></div>
+ <div class="pane" id="rl" role="tabpanel" hidden><div class="two"><div>
+   <button class="row" id="rocket" role="switch" aria-checked="true"><span>React to matches<em id="gs"></em></span><span class="sw"></span></button>
+   <p class="hint" id="gh"></p><button class="do" id="enable">Turn on match data</button><button class="do alt" id="demo">Play a demo match</button></div>
+  <div><label class="name">Your in-game name<input id="me" list="who" autocomplete="off" spellcheck="false" maxlength="64" placeholder="Exactly as it shows in a match"><datalist id="who"></datalist></label>
+   <div class="legend"><div><span><i></i><i></i><i></i><i></i><i class="o"></i><i class="o"></i></span>F keys count down the clock</div><div><span><i class="l"></i><i class="l"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="r"></i></span>Number keys show the score</div></div></div></div></div>
+ <div class="pane" id="dv" role="tabpanel" hidden><div class="devs" id="devs"></div><div class="ver"><button class="do alt" id="scan">Scan again</button><button class="do alt" id="check">Check for updates</button><span id="ver" role="status"></span></div></div>
+ <p id="err" role="alert"></p>
+</section>
+<script src="scene.js"></script><script>
+const $=q=>document.querySelector(q);let S=null,sig="",last="";const scene=new Scene($("#desk"));document.fonts.load("650 8px Saira").then(()=>scene.fit());
+async function post(u,b){$("#err").textContent="";try{const r=await(await fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)})).json();$("#err").textContent=r.error||""}catch{$("#err").textContent="Contour isn't running. Start it again from your desktop."}}
+let wait;const set=b=>{Object.assign(S,b);clearTimeout(wait);set.p={...set.p,...b};wait=setTimeout(()=>{post("/set",set.p);set.p={}},60);draw()};
+const tabs=[...document.querySelectorAll("nav [role=tab]")],tab=t=>tabs.forEach(b=>{const on=b.dataset.t==t;b.setAttribute("aria-selected",on);$("#"+b.dataset.t).hidden=!on});tabs.forEach(b=>b.onclick=()=>tab(b.dataset.t));tab("fxp");
+[["contour","Contour"],["wave","Wave"],["breathe","Breathe"],["rain","Rain"],["spectrum","Spectrum"],["solid","Solid"]].forEach(([k,n])=>{const b=document.createElement("button");b.dataset.k=k;const c=document.createElement("canvas");c.width=280;c.height=160;b.append(c,n);b.onclick=()=>set({effect:k,on:true});$("#fx").append(b)});
+[["Duel","#ff5a1f","#0094ff"],["Ember","#ffb300","#e01b00"],["Ice","#d8f6ff","#0068ff"],["Toxic","#a6ff00","#00784a"],["Sunset","#ff3f8e","#ff9500"],["Lagoon","#00ffc8","#005c9e"],["Blood","#ff1230","#5a0014"],["Pure","#ffffff","#9db4c4"]].forEach(([n,a,b])=>{const e=document.createElement("button");const i=document.createElement("i");i.style.setProperty("--x",a);i.style.setProperty("--y",b);e.append(i,n);e.onclick=()=>set({a,b});$("#pal").append(e)});
+const hx=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)),mix=(a,b,k)=>{k=Math.max(0,Math.min(1,k));return a.map((v,i)=>v+(b[i]-v)*k)};
+const ease=k=>(k=Math.max(0,Math.min(1,k)),k*k*(3-2*k));
+function col(n,x,y,t,a,b){const o=[0,0,0];if(n=="solid")return a;if(n=="breathe"){const s=.5+.5*Math.sin(t*1.2);return mix(o,mix(a,b,.5+.5*Math.sin(t*.6)),.08+.92*s*s)}if(n=="wave")return mix(a,b,.5+.5*Math.sin(x*.42-t*1.7+y*.25));
+ if(n=="contour"){let h=hill(x,y,t)*1.25;h-=Math.floor(h);return mix(mix(o,b,.45),a,ease((1-Math.abs(h-.5)*2-.42)/.34))}
+ if(n=="rain"){let c=Math.sin(Math.floor(x)*91.7)*43758.5;c-=Math.floor(c);const d=((t*(.45+.5*c)+c*7)%1)*13-3-y;return mix(mix(o,b,.16),a,d>=0?Math.exp(-d*.8):0)}
+ let h=(x*.028+y*.02-t*.09)%1;if(h<0)h++;return[5,3,1].map(k=>{const q=(k+h*6)%6;return 255*(1-Math.max(0,Math.min(q,4-q,1)))})}
+let pt=2,lt=0;const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+function thumbs(now){if(S&&!document.hidden&&!$("#fxp").hidden&&now-lt>66){pt+=Math.min(.2,(now-lt)/1000)*(.15+S.speed/50);lt=now;const a=hx(S.a),b=hx(S.b);document.querySelectorAll("#fx canvas").forEach(c=>{const g=c.getContext("2d"),k=c.parentNode.dataset.k;g.clearRect(0,0,280,160);for(let y=0;y<6;y++)for(let x=0;x<11;x++){const v=col(k,x*2,y*1.15,pt,a,b);g.fillStyle=`rgb(${lift(v).map(q=>q|0)})`;g.beginPath();g.roundRect(14+x*23.2,14+y*22.6,20,19,5);g.fill()}})}if(!still||!lt)requestAnimationFrame(thumbs)}requestAnimationFrame(thumbs);
+["a","b"].forEach(k=>$("#"+k).oninput=e=>set({[k]:e.target.value}));["speed","brightness"].forEach(k=>$("#"+k).oninput=e=>set({[k]:+e.target.value}));
+$("#power").onclick=()=>set({on:!S.on});$("#rocket").onclick=()=>set({rocket:!S.rocket});$("#me").onchange=e=>set({me:e.target.value});
+$("#demo").onclick=()=>post("/do",{do:"demo"});$("#enable").onclick=()=>post("/do",{do:"enable-game"});$("#check").onclick=()=>post("/do",{do:"check"});$("#up").onclick=()=>post("/do",{do:"update"});$("#scan").onclick=()=>post("/do",{do:"rescan"});
+function draw(){const s=S,root=document.documentElement.style;
+ // keep the accent readable even when the chosen color is very dark
+ let c=hx(s.a);const L=q=>(.2126*q[0]+.7152*q[1]+.0722*q[2]);while(L(c)<78)c=mix(c,[255,255,255],.12);root.setProperty("--a",`rgb(${c.map(v=>v|0)})`);
+ $("#power").setAttribute("aria-checked",s.on);$("#rocket").setAttribute("aria-checked",s.rocket);
+ document.querySelectorAll("#fx button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k==s.effect));
+ for(const k of["a","b"])$("#"+k).value=s[k];for(const k of["speed","brightness"]){const e=$("#"+k);e.value=s[k];e.style.setProperty("--v",s[k]+"%");e.nextElementSibling.textContent=s[k]}
+ if(document.activeElement!=$("#me"))$("#me").value=s.me;
+ $("#status").textContent=s.status=="ready"?(s.devices.length?`${s.devices.length} device${s.devices.length>1?"s":""} connected`:"Looking for your lights…"):"Waiting for OpenRGB. If it's open, go to its SDK Server tab and press Start Server.";
+ const g=s.game;$("#enable").hidden=!g.found||g.on;$("#demo").disabled=g.demo||s.status!="ready";$("#demo").textContent=g.demo?"Demo playing…":"Play a demo match";
+ $("#gs").textContent=!g.found?"Game not found on this PC":!g.on?"Match data is off":g.connected?"Connected to the game":g.restart?"Restart Rocket League to finish":"Ready for your next match";
+ $("#gh").textContent=g.found&&!g.on?"This changes one setting in Rocket League's own config file and keeps a backup. The game sends match data only to this PC.":"Goals, saves, demos, crossbar hits and wins each light up the whole desk. The demo shows them all in 40 seconds.";
+ $("#news").hidden=!s.update&&!s.updating;if(s.update){$("#nv").textContent=`Version ${s.update.version} is ready`;$("#nn").textContent=s.update.notes.join(" ")}$("#up").disabled=s.updating;$("#up").textContent=s.updating?"Installing…":"Install update";$("#ver").textContent=`Contour ${s.version}. ${s.said}`;
+ const box=$("#devs");box.replaceChildren();s.devices.forEach(d=>{const on=!s.off.includes(d.name),b=document.createElement("button");b.className="row";b.setAttribute("role","switch");b.setAttribute("aria-checked",on);const t=document.createElement("span");t.textContent=d.name;const e=document.createElement("em");e.textContent=`${d.leds.length} light${d.leds.length==1?"":"s"}`;t.append(e);const w=document.createElement("span");w.className="sw";b.append(t,w);b.onclick=()=>set({off:on?[...s.off,d.name]:s.off.filter(x=>x!=d.name)});box.append(b)});
+ const k=JSON.stringify(s.devices);if(k!=sig){sig=k;scene.set(JSON.parse(k))}}
+const es=new EventSource("/live");es.addEventListener("state",e=>{const n=JSON.parse(e.data);if(S&&S.version!=n.version)return location.reload();S={...n,...(set.p||{})};draw()});
+es.addEventListener("frame",e=>{const f=JSON.parse(e.data);scene.paint(f.p);const m=f.m;$("#room").classList.toggle("live",!!m);if(m){const w=m.names.join("\n");if(w!=$("#who").dataset.w){$("#who").dataset.w=w;$("#who").replaceChildren(...m.names.map(n=>new Option(n)))}
+ const sc=m.score.join();if(sc!=last){if(last&&sc!="0,0"){$("#score").classList.remove("hit");void $("#score").offsetWidth;$("#score").classList.add("hit")}last=sc}
+ $("#s0").textContent=m.score[0];$("#s1").textContent=m.score[1];$("#clock").textContent=(m.overtime?"+":"")+Math.floor(m.clock/60)+":"+String(m.clock%60).padStart(2,"0");if(S&&S.status=="ready")$("#status").textContent=m.note||"Match live"}else if(S&&$("#status").dataset.m)draw();$("#status").dataset.m=m?"1":""});
+es.onerror=()=>{$("#status").textContent=S&&S.updating?"Restarting with the new version…":"Contour stopped. Start it again from your desktop."};
+</script></body></html>
